@@ -23,7 +23,7 @@ own package. The links point to the revisions used for verification.
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit/tree/c5ce28796af47fb71d4bfbec6ece95b40ee49ef9)
 - [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/e4b918752381bdd4ea283829914822ae45dd4fc0)
 - [abap-docx](https://github.com/abap-documents/abap-docx/tree/3aae39b6b9fbde52b5ffceb0ce6dedfe6195c9ff)
-- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/2761d0b0ab8e49bcc45fd55dd76a3106acf3e622)
+- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/62d99514c47fa28e5496b92fef76688f8eb5f4b4)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
 Choose **Example** to replace the current work with the sample. Edits live
@@ -67,3 +67,5 @@ This app includes the optional PDF and Word adapter classes. Install only the co
 ### ABAP versions
 
 The compatibility workflow checks Cloud syntax and rewrites a copy for Standard ABAP 7.02. Run `npm ci && npm run prepare:deps && node scripts/compat.mjs` locally. Use the generated `702` branch with the corresponding [dependency revisions](.github/702.json) on older systems. Syntax checks do not verify SAP activation, UI5 runtime or platform-specific APIs.
+
+Open this editor from a [Studio project](https://abap-documents.github.io/app-document-studio/projects.html) on the same origin. The editor consumes the transfer once in the same tab. Use synthetic data only. Return to Studio to change the source project.
