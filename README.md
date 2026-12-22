@@ -21,9 +21,9 @@ own package. The links point to the revisions used for verification.
 
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5/tree/24a7703b76542c03cdf1b88826843f39f2b34adf)
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit/tree/c5ce28796af47fb71d4bfbec6ece95b40ee49ef9)
-- [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/e4b918752381bdd4ea283829914822ae45dd4fc0)
-- [abap-docx](https://github.com/abap-documents/abap-docx/tree/3aae39b6b9fbde52b5ffceb0ce6dedfe6195c9ff)
-- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/62d99514c47fa28e5496b92fef76688f8eb5f4b4)
+- [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/8d6cb3a72404c693c792ce91aa4be02f9ce516f6)
+- [abap-docx](https://github.com/abap-documents/abap-docx/tree/0a147f95bb7c4468ca35c6973e1c6a4fc3d31950)
+- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/b21214f7f1883cb5d566e731c11920d4d45cf47f)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
 Choose **Example** to replace the current work with the sample. Edits live
@@ -69,3 +69,9 @@ This app includes the optional PDF and Word adapter classes. Install only the co
 The compatibility workflow checks Cloud syntax and rewrites a copy for Standard ABAP 7.02. Run `npm ci && npm run prepare:deps && node scripts/compat.mjs` locally. Use the generated `702` branch with the corresponding [dependency revisions](.github/702.json) on older systems. Syntax checks do not verify SAP activation, UI5 runtime or platform-specific APIs.
 
 Open this editor from a [Studio project](https://abap-documents.github.io/app-document-studio/projects.html) on the same origin. The editor consumes the transfer once in the same tab. Use synthetic data only. Return to Studio to change the source project.
+
+## 0.3.0
+
+Return processed editor fields to the originating Studio project.
+
+Use Preview or another editor action before choosing Return snapshot to Studio. The browser sends the latest processed field values back to the same tab, not an uploaded file. Save a project revision there. The standalone editor never creates a return transfer.
