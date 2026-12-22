@@ -16,13 +16,13 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mv_html TYPE string.
     DATA mv_plain TYPE string.
     DATA mv_revision TYPE string.
-    DATA mt_versions TYPE STANDARD TABLE OF ty_revision WITH EMPTY KEY.
+    DATA mt_versions TYPE STANDARD TABLE OF ty_revision WITH DEFAULT KEY.
     DATA mv_upload TYPE string.
     DATA mv_filename TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
-    DATA history TYPE STANDARD TABLE OF ty_revision WITH EMPTY KEY.
+    DATA history TYPE STANDARD TABLE OF ty_revision WITH DEFAULT KEY.
     METHODS example.
     METHODS refresh.
     METHODS view_display.
@@ -35,9 +35,10 @@ ENDCLASS.
 CLASS z2ui5_cl_text_editor IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
     me->client = client.
-    DATA(event) = client->get_event( ).
+    DATA event TYPE string.
+    event = client->get_event( ).
     TRY.
-        IF client->check_on_init( ) OR event = `EXAMPLE`.
+        IF client->check_on_init( ) IS NOT INITIAL OR event = `EXAMPLE`.
           example( ).
         ENDIF.
         IF event = `UPLOAD`.
@@ -71,7 +72,8 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
                       mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` filename = `message.docx` ).
           ENDIF.
         ENDIF.
-      CATCH cx_root INTO DATA(error).
+        DATA error TYPE REF TO cx_root.
+      CATCH cx_root INTO error.
         mv_type = `Error`.
         mv_status = error->get_text( ).
         CLEAR: mv_plain, mv_html.
@@ -89,7 +91,8 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD refresh.
-    DATA(text) = build( ).
+    DATA text TYPE REF TO zabapdoc_cl_adoc_textblocks.
+    text = build( ).
     mv_html = text->to_html( ).
     mv_plain = text->to_text( ).
     mv_status = |{ mv_name } / { mv_language } / { lines( text->template( ) ) } paragraphs|.
@@ -98,9 +101,14 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD download.
-    DATA(uri) = |data:{ mime };base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( content ) }|.
+    DATA uri TYPE string.
+    uri = |data:{ mime };base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( content ) }|.
+    DATA temp1 TYPE string_table.
+    CLEAR temp1.
+    INSERT uri INTO TABLE temp1.
+    INSERT filename INTO TABLE temp1.
     client->follow_up_action( val = z2ui5_if_client=>cs_event-download_b64_file
-                              t_arg = VALUE string_table( ( uri ) ( filename ) ) ).
+                              t_arg = temp1 ).
   ENDMETHOD.
 
   METHOD build.
@@ -110,9 +118,11 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     ENDIF.
     result = zabapdoc_cl_adoc_textblocks=>create( ).
     SPLIT mv_source AT |\n| INTO TABLE rows.
-    LOOP AT rows INTO DATA(row).
+    DATA row LIKE LINE OF rows.
+    LOOP AT rows INTO row.
       row = replace( val = row sub = |\r| with = `` occ = 0 ).
-      DATA(style) = `P`.
+      DATA style TYPE string.
+      style = `P`.
       IF strlen( row ) >= 2.
         CASE row(2).
           WHEN `# `. style = `H1`.
@@ -128,8 +138,10 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       result->add( text = row style = style ).
     ENDLOOP.
     SPLIT mv_values AT |\n| INTO TABLE rows.
-    LOOP AT rows INTO DATA(pair) WHERE table_line IS NOT INITIAL.
-      DATA(pos) = find( val = pair sub = `=` ).
+    DATA pair LIKE LINE OF rows.
+    LOOP AT rows INTO pair WHERE table_line IS NOT INITIAL.
+      DATA pos TYPE i.
+      pos = find( val = pair sub = `=` ).
       IF pos < 1.
         RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Enter one NAME=value per line.`.
       ENDIF.
@@ -143,12 +155,19 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Enter a name, language and template. Limit: 50 versions per session.`.
     ENDIF.
     mv_revision = |{ lines( history ) + 1 }|.
-    INSERT VALUE #( id = mv_revision name = mv_name language = mv_language source = mv_source ) INTO TABLE history.
+    DATA temp3 TYPE z2ui5_cl_text_editor=>ty_revision.
+    CLEAR temp3.
+    temp3-id = mv_revision.
+    temp3-name = mv_name.
+    temp3-language = mv_language.
+    temp3-source = mv_source.
+    INSERT temp3 INTO TABLE history.
     mt_versions = history.
   ENDMETHOD.
 
   METHOD restore.
-    READ TABLE history INTO DATA(entry) WITH KEY id = mv_revision.
+    DATA entry TYPE z2ui5_cl_text_editor=>ty_revision.
+    READ TABLE history INTO entry WITH KEY id = mv_revision.
     IF sy-subrc <> 0.
       RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Enter an existing version number.`.
     ENDIF.

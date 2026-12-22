@@ -9,7 +9,8 @@ ENDCLASS.
 
 CLASS ltcl_app IMPLEMENTATION.
   METHOD example.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_type = `Success`.
     app->refresh( ).
@@ -25,7 +26,8 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( app->history ) exp = 2 ).
   ENDMETHOD.
   METHOD outputs.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_values = |ORDER=1\nCUSTOMER=A & B\nLOCATION=Here|.
     app->refresh( ).
