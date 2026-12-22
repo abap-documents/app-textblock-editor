@@ -17,7 +17,7 @@
   },
   "abap-textblocks": {
     "url": "https://github.com/abap-documents/abap-textblocks",
-    "commit": "a6b2b2474d614a194653dc4531d5024676edb82d"
+    "commit": "2761d0b0ab8e49bcc45fd55dd76a3106acf3e622"
   },
   "sap": {
     "url": "https://github.com/abapedia/steampunk-2305-api-intersect-702",

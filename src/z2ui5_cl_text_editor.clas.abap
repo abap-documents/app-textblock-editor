@@ -63,11 +63,11 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
                       mime = `text/plain` filename = `message.html.txt` ).
           ENDIF.
           IF event = `PDF`.
-            download( content = build( )->to_pdf( )
+            download( content = zabapdoc_cl_adoc_tb_pdf=>render( build( ) )
                       mime = `application/pdf` filename = `message.pdf` ).
           ENDIF.
           IF event = `DOCX`.
-            download( content = build( )->to_docx( )
+            download( content = zabapdoc_cl_adoc_tb_docx=>render( build( ) )
                       mime = `application/vnd.openxmlformats-officedocument.wordprocessingml.document` filename = `message.docx` ).
           ENDIF.
         ENDIF.
@@ -93,6 +93,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     mv_html = text->to_html( ).
     mv_plain = text->to_text( ).
     mv_status = |{ mv_name } / { mv_language } / { lines( text->template( ) ) } paragraphs|.
+    mv_status = mv_status && ` / Fields ` && concat_lines_of( table = text->placeholders( ) sep = `, ` ).
     mt_versions = history.
   ENDMETHOD.
 
@@ -223,6 +224,8 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `press` v = client->_event( `RUN` )
         )->a( n = `icon` v = `sap-icon://refresh`
         )->a( n = `type` v = `Emphasized` ).
+    bar->tag( `Link` )->a( n = `text` v = `Studio` )->a( n = `href` v = `https://abap-documents.github.io/app-document-studio/` )->a( n = `target` v = `_blank` ).
+    bar->tag( `Link` )->a( n = `text` v = `Docs` )->a( n = `href` v = `https://abap-documents.github.io/docs/` )->a( n = `target` v = `_blank` ).
     body = page->ele( `VBox`
         )->a( n = `class` v = `sapUiResponsiveContentPadding` ).
     body->tag( `MessageStrip`

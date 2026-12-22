@@ -30,7 +30,7 @@ CLASS ltcl_app IMPLEMENTATION.
     app->mv_values = |ORDER=1\nCUSTOMER=A & B\nLOCATION=Here|.
     app->refresh( ).
     cl_abap_unit_assert=>assert_char_cp( act = app->mv_html exp = `*A &amp; B*` ).
-    cl_abap_unit_assert=>assert_not_initial( app->build( )->to_pdf( ) ).
-    cl_abap_unit_assert=>assert_not_initial( app->build( )->to_docx( ) ).
+    cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_pdf=>render( app->build( ) ) ).
+    cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_docx=>render( app->build( ) ) ).
   ENDMETHOD.
 ENDCLASS.
