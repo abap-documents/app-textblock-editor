@@ -31,6 +31,11 @@ try {
   }
   await checkExport("PDF", "message.pdf", "%PDF");
   await checkExport("HTML source", "message.html.txt", "<");
+  await page.evaluate(app => sessionStorage.setItem("adoc.transfer." + app, JSON.stringify({
+    project: {name: "Smoke"}, title: "Smoke", buyer: "Example", number: "42", rows: "Pump;2;", source: "Hello", until: Date.now()+60000
+  })), "z2ui5_cl_text_editor");
+  await page.goto(url, {waitUntil: "domcontentloaded"});
+  await page.getByText("Return snapshot to Studio", {exact:true}).waitFor({timeout:90000});
   assert.deepEqual(failures, []);
 } catch (error) {
   console.error(await page?.locator("body").innerText({timeout: 3000}).catch(() => ""));
