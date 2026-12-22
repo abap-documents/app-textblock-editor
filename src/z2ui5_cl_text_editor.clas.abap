@@ -144,7 +144,6 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     ENDIF.
     mv_revision = |{ lines( history ) + 1 }|.
     INSERT VALUE #( id = mv_revision name = mv_name language = mv_language source = mv_source ) INTO TABLE history.
-    mv_status = mv_status && ` / Fields ` && concat_lines_of( table = text->placeholders( ) sep = `, ` ).
     mt_versions = history.
   ENDMETHOD.
 
