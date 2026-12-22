@@ -22,12 +22,16 @@ try {
   await page.goto(url, {waitUntil: "domcontentloaded"});
   await visible("ORDER_CONFIRMATION / EN / 5 paragraphs");
 
-  const [file] = await Promise.all([page.waitForEvent("download"), click("PDF")]);
-  assert.equal(file.suggestedFilename(), "message.pdf");
-  const content = await fs.readFile(await file.path());
-  assert.ok(content.includes("%PDF"), "Unexpected export content");
+  async function checkExport(button, filename, signature) {
+    const [file] = await Promise.all([page.waitForEvent("download"), click(button)]);
+    assert.equal(file.suggestedFilename(), filename);
+    const content = await fs.readFile(await file.path());
+    assert.ok(content.includes(signature), "Unexpected export content");
+    console.log(url, filename, content.length, "bytes");
+  }
+  await checkExport("PDF", "message.pdf", "%PDF");
+  await checkExport("HTML source", "message.html.txt", "<");
   assert.deepEqual(failures, []);
-  console.log(url, file.suggestedFilename(), content.length, "bytes");
 } catch (error) {
   console.error(await page?.locator("body").innerText({timeout: 3000}).catch(() => ""));
   throw error;

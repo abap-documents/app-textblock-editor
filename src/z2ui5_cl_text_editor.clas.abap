@@ -60,7 +60,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         IF mv_type <> `Error`.
           IF event = `HTML`.
             download( content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( mv_html )
-                      mime = `text/html` filename = `message.html` ).
+                      mime = `text/plain` filename = `message.html.txt` ).
           ENDIF.
           IF event = `PDF`.
             download( content = build( )->to_pdf( )
@@ -206,7 +206,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `press` v = client->_event( `TXT` )
         )->a( n = `icon` v = `sap-icon://download` ).
     bar->tag( `Button`
-        )->a( n = `text` v = `HTML`
+        )->a( n = `text` v = `HTML source`
         )->a( n = `press` v = client->_event( `HTML` )
         )->a( n = `icon` v = `sap-icon://download` ).
     bar->tag( `Button`

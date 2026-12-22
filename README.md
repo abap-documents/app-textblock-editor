@@ -6,9 +6,11 @@ Write multilingual templates with paragraph styles and &NAME& placeholders.
 **Preview** updates formatted text, HTML and plain text. Save a version in
 the current session, then restore or insert its template by number. Values
 stay separate from version history. Save a reusable UTF-8 template as TXT
-and open it again later. Export the rendered result as HTML, DOCX or PDF.
+and open it again later. Export the rendered result as HTML source, DOCX or PDF.
 The PDF uses the library's built-in Helvetica character set. This editor
 does not overwrite SAP standard texts.
+
+**HTML source** downloads `message.html.txt` as plain text. abap2UI5 blocks direct HTML downloads.
 
 ![Example screen](docs/example.png)
 
