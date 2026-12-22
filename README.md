@@ -23,7 +23,7 @@ own package. The links point to the revisions used for verification.
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit/tree/c5ce28796af47fb71d4bfbec6ece95b40ee49ef9)
 - [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/e4b918752381bdd4ea283829914822ae45dd4fc0)
 - [abap-docx](https://github.com/abap-documents/abap-docx/tree/3aae39b6b9fbde52b5ffceb0ce6dedfe6195c9ff)
-- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/a6b2b2474d614a194653dc4531d5024676edb82d) (feat/textblocks)
+- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/2761d0b0ab8e49bcc45fd55dd76a3106acf3e622)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
 Choose **Example** to replace the current work with the sample. Edits live
@@ -55,3 +55,11 @@ npx playwright install chromium
 npm test
 npm run serve
 ```
+
+## Document tools
+
+[Studio](https://abap-documents.github.io/app-document-studio/) · [Guides](https://abap-documents.github.io/docs/) · [Templates](https://github.com/abap-documents/templates)
+
+The shared workflows check Standard ABAP 7.50 syntax, transpiled unit tests and Chromium. SAP runtime compatibility and physical output remain unverified.
+
+This app includes the optional PDF and Word adapter classes. Install only the core of abap-textblocks. Use Studio for local bilingual history and exchange templates with Open TXT.
