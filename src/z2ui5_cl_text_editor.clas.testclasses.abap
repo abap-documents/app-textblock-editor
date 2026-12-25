@@ -5,6 +5,10 @@ CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS example FOR TESTING.
     METHODS outputs FOR TESTING.
+    METHODS text_block_as_before FOR TESTING.
+    METHODS email_frame_as_html_editor FOR TESTING.
+    METHODS frame_keeps_text_and_files FOR TESTING.
+    METHODS second_input IMPORTING app TYPE REF TO z2ui5_cl_text_editor.
 ENDCLASS.
 
 CLASS ltcl_app IMPLEMENTATION.
@@ -32,5 +36,78 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_char_cp( act = app->mv_html exp = `*A &amp; B*` ).
     cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_pdf=>render( app->build( ) ) ).
     cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_docx=>render( app->build( ) ) ).
+  ENDMETHOD.
+
+  METHOD second_input.
+    app->mv_name = `Ready & waiting`.
+    app->mv_values = |ORDER=1\nCUSTOMER=A & B\nLOCATION=Here|.
+  ENDMETHOD.
+
+  METHOD text_block_as_before.
+    " What z2ui5_cl_text_editor 0.5.0 produced for these inputs, recorded from that class.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_name exp = `ORDER_CONFIRMATION` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = app->mv_html
+      exp = `<h1>Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li>` &&
+            `</ul>` ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_status
+      exp = `ORDER_CONFIRMATION / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
+    second_input( app ).
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = app->mv_html
+      exp = `<h1>Order 1</h1><p>Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>` ).
+  ENDMETHOD.
+
+  METHOD email_frame_as_html_editor.
+    " What z2ui5_cl_html_editor 0.5.0 of app-html-editor produced for these inputs,
+    " recorded from that class.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->mv_frame = abap_true.
+    app->example( ).
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_name exp = `Dispatch notice` ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_action exp = `Open order` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = app->mv_html
+      exp = `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"><h2 style="color:#963742">Dispatch notice</h2></div><h1>` &&
+            `Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li></ul>` &&
+            `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"></div>` ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_status
+      exp = `Dispatch notice / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
+    second_input( app ).
+    app->mv_ocean = abap_true.
+    app->mv_logo = `logo1`.
+    app->mv_action = `Track <order>`.
+    app->mv_link = `https://example.org/o/1?a=1&b=2`.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals(
+      act = app->mv_html
+      exp = `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">` &&
+            `<img style="max-width:100%;height:auto" alt="Logo" src="cid:logo1"><h2 style="color:#13566D">Ready &amp; waiting</h2></div><h1>Order 1</h1><p>` &&
+            `Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>` &&
+            `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">` &&
+            `<a style="display:inline-block;padding:10px;color:white;background:#13566D" href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></div>` ).
+  ENDMETHOD.
+
+  METHOD frame_keeps_text_and_files.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->refresh( ).
+    DATA(block) = app->mv_html.
+    DATA(plain) = app->mv_plain.
+    app->mv_frame = abap_true.
+    app->refresh( ).
+    " the frame goes around the block; the plain text and the files do not have it
+    cl_abap_unit_assert=>assert_char_cp( act = app->mv_html exp = |*</h2></div>{ block }<div*| ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_plain exp = plain ).
+    cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_pdf=>render( app->build( ) ) ).
+    cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_docx=>render( app->build( ) ) ).
+    app->mv_frame = abap_false.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_html exp = block ).
   ENDMETHOD.
 ENDCLASS.

@@ -1,5 +1,9 @@
 # Changes
 
+## 0.6.0
+
+Include the HTML Editor: the box **Email frame** puts the block into the frame `z2ui5_cl_html_editor` of app-html-editor 0.5.0 produced - heading, optional logo, optional button, wine or ocean theme - and `?frame=1` opens the editor that way. With the frame off the editor is unchanged. abap-html is a new dependency. Migration: install abap-html, remove the package of app-html-editor before pulling this release, and open `?app_start=z2ui5_cl_text_editor&frame=1` where `?app_start=z2ui5_cl_html_editor` was used.
+
 ## 0.5.0
 
 Add an explicit return option for the most recently rendered text.html in a Studio session. Use Preview first. The ordinary snapshot stays available without the file.

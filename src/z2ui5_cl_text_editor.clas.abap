@@ -19,6 +19,11 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mt_versions TYPE STANDARD TABLE OF ty_revision WITH EMPTY KEY.
     DATA mv_upload TYPE string.
     DATA mv_filename TYPE string.
+    DATA mv_frame TYPE abap_bool.
+    DATA mv_ocean TYPE abap_bool.
+    DATA mv_link TYPE string.
+    DATA mv_action TYPE string.
+    DATA mv_logo TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -28,6 +33,7 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS view_display.
     METHODS download IMPORTING content TYPE xstring mime TYPE string filename TYPE string.
     METHODS build RETURNING VALUE(result) TYPE REF TO zabapdoc_cl_adoc_textblocks.
+    METHODS framed IMPORTING body TYPE string RETURNING VALUE(result) TYPE string.
     METHODS save.
     METHODS restore IMPORTING append_mode TYPE abap_bool DEFAULT abap_false.
 ENDCLASS.
@@ -37,8 +43,15 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     me->client = client.
     DATA(event) = client->get_event( ).
     TRY.
-        IF client->check_on_init( ) OR event = `EXAMPLE`.
+        IF client->check_on_init( ).
+          " ?frame=1 opens the editor with the email frame, as the HTML editor did.
+          mv_frame = xsdbool( client->get_start_param( `frame` ) = `1` ).
           example( ).
+        ELSEIF event = `EXAMPLE`.
+          example( ).
+        ENDIF.
+        IF event = `FRAME` AND mv_frame = abap_true AND mv_action IS INITIAL.
+          mv_action = `Open order`.
         ENDIF.
         IF event = `UPLOAD`.
           IF strlen( mv_upload ) > 14000000.
@@ -81,7 +94,13 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD example.
-    mv_name = `ORDER_CONFIRMATION`.
+    IF mv_frame = abap_true.
+      CLEAR: mv_ocean, mv_link, mv_logo.
+      mv_action = `Open order`.
+      mv_name = `Dispatch notice`.
+    ELSE.
+      mv_name = `ORDER_CONFIRMATION`.
+    ENDIF.
     mv_language = `EN`.
     mv_source = |# Order &ORDER&\nDear &CUSTOMER&,\nYour order is ready for collection.\n- Bring your order number.\n- Meet us at &LOCATION&.|.
     mv_values = |ORDER=4711\nCUSTOMER=Alex Miller\nLOCATION=Dock 4|.
@@ -91,10 +110,24 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
   METHOD refresh.
     DATA(text) = build( ).
     mv_html = text->to_html( ).
+    IF mv_frame = abap_true.
+      mv_html = framed( mv_html ).
+    ENDIF.
     mv_plain = text->to_text( ).
     mv_status = |{ mv_name } / { mv_language } / { lines( text->template( ) ) } paragraphs|.
     mv_status = mv_status && ` / Fields ` && concat_lines_of( table = text->placeholders( ) sep = `, ` ).
     mt_versions = history.
+  ENDMETHOD.
+
+  METHOD framed.
+    DATA(theme) = COND string( WHEN mv_ocean = abap_true THEN `ocean` ELSE `wine` ).
+    DATA(header) = zabapdoc_cl_adoc_html=>create( theme ).
+    header->image( alt = `Logo` cid = mv_logo )->heading( mv_name ).
+    DATA(footer) = zabapdoc_cl_adoc_html=>create( theme ).
+    IF mv_link IS NOT INITIAL.
+      footer->button( text = mv_action href = mv_link ).
+    ENDIF.
+    result = header->render( ) && body && footer->render( ).
   ENDMETHOD.
 
   METHOD download.
@@ -243,7 +276,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     right = grid->ele( `Panel`
         )->a( n = `headerText` v = `Formatted preview` ).
     left->tag( `Label`
-        )->a( n = `text` v = `Block name`
+        )->a( n = `text` v = COND #( WHEN mv_frame = abap_true THEN `Report or email title` ELSE `Block name` )
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `Input`
@@ -263,6 +296,10 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `value` v = client->_bind( mv_source )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `10` ).
+    IF mv_frame = abap_true.
+      " a( ) still points at the text area just added
+      left->a( n = `change` v = client->_event( `PREVIEW` ) ).
+    ENDIF.
     left->tag( `Text`
         )->a( n = `text` v = `Prefix a line with # for a heading, - for a list, * for bold, / for italic or _ for underline. Use a space after the prefix.` ).
     left->tag( `Label`
@@ -273,6 +310,19 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `value` v = client->_bind( mv_values )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `5` ).
+    IF mv_frame = abap_true.
+      left->a( n = `change` v = client->_event( `PREVIEW` ) ).
+    ENDIF.
+    left->tag( `CheckBox`
+        )->a( n = `text` v = `Email frame`
+        )->a( n = `selected` v = client->_bind( mv_frame )
+        )->a( n = `select` v = client->_event( `FRAME` ) ).
+    IF mv_frame = abap_true.
+      left->tag( `CheckBox` )->a( n = `text` v = `Ocean theme` )->a( n = `selected` v = client->_bind( mv_ocean ) ).
+      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_logo ) )->a( n = `placeholder` v = `Optional logo content ID` ).
+      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_action ) )->a( n = `placeholder` v = `Button caption` ).
+      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_link ) )->a( n = `placeholder` v = `Approved HTTPS destination` ).
+    ENDIF.
     right->tag( `FormattedText`
         )->a( n = `htmlText` v = client->_bind( mv_html )
         )->a( n = `class` v = `sapUiSmallMarginBottom` ).

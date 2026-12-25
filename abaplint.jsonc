@@ -24,6 +24,11 @@
       "files": "/src/**/*.*"
     },
     {
+      "url": "https://github.com/abap-documents/abap-html",
+      "folder": "/.deps/abap-html",
+      "files": "/src/**/*.*"
+    },
+    {
       "url": "https://github.com/abap-documents/abap-textblocks",
       "folder": "/.deps/abap-textblocks",
       "files": "/src/**/*.*"

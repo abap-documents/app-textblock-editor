@@ -15,6 +15,10 @@
     "url": "https://github.com/abap-documents/abap-docx",
     "commit": "0a147f95bb7c4468ca35c6973e1c6a4fc3d31950"
   },
+  "abap-html": {
+    "url": "https://github.com/abap-documents/abap-html",
+    "commit": "663a327b21f555124bf38478764d2662568485fa"
+  },
   "abap-textblocks": {
     "url": "https://github.com/abap-documents/abap-textblocks",
     "commit": "b21214f7f1883cb5d566e731c11920d4d45cf47f"

@@ -12,6 +12,19 @@ does not overwrite SAP standard texts.
 
 **HTML source** downloads `message.html.txt` as plain text. abap2UI5 blocks direct HTML downloads.
 
+## Email frame
+
+Tick **Email frame** to put the block into the frame of an HTML message, as the HTML Editor
+(app-html-editor) did: a heading with the title above the text, an optional logo by content ID,
+an optional button with its caption and HTTPS destination below it, in the wine or the ocean theme
+of [abap-html](https://github.com/abap-documents/abap-html). The preview and the HTML source then
+carry the frame; the plain text, the PDF and the Word file stay the block itself. With the frame on,
+the preview follows every change of the text and the values.
+
+`?frame=1` opens the editor with the frame on and the example of the HTML Editor:
+<https://abap-documents.github.io/app-textblock-editor/?frame=1>. On your system that is
+`?app_start=z2ui5_cl_text_editor&frame=1`. Without the frame the editor is what it was.
+
 ![Example screen](docs/example.png)
 
 ## Run in SAP
@@ -23,6 +36,7 @@ own package. The links point to the revisions used for verification.
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit/tree/c5ce28796af47fb71d4bfbec6ece95b40ee49ef9)
 - [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/8d6cb3a72404c693c792ce91aa4be02f9ce516f6)
 - [abap-docx](https://github.com/abap-documents/abap-docx/tree/0a147f95bb7c4468ca35c6973e1c6a4fc3d31950)
+- [abap-html](https://github.com/abap-documents/abap-html/tree/663a327b21f555124bf38478764d2662568485fa)
 - [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/b21214f7f1883cb5d566e731c11920d4d45cf47f)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
