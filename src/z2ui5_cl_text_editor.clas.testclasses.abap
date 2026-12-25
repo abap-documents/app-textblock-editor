@@ -13,7 +13,8 @@ ENDCLASS.
 
 CLASS ltcl_app IMPLEMENTATION.
   METHOD example.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_type = `Success`.
     app->refresh( ).
@@ -29,7 +30,8 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = lines( app->history ) exp = 2 ).
   ENDMETHOD.
   METHOD outputs.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_values = |ORDER=1\nCUSTOMER=A & B\nLOCATION=Here|.
     app->refresh( ).
@@ -45,7 +47,8 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD text_block_as_before.
     " What z2ui5_cl_text_editor 0.5.0 produced for these inputs, recorded from that class.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->refresh( ).
     cl_abap_unit_assert=>assert_equals( act = app->mv_name exp = `ORDER_CONFIRMATION` ).
@@ -65,7 +68,8 @@ CLASS ltcl_app IMPLEMENTATION.
   METHOD email_frame_as_html_editor.
     " What z2ui5_cl_html_editor 0.5.0 of app-html-editor produced for these inputs,
     " recorded from that class.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->mv_frame = abap_true.
     app->example( ).
     app->refresh( ).
@@ -94,11 +98,14 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD frame_keeps_text_and_files.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->refresh( ).
-    DATA(block) = app->mv_html.
-    DATA(plain) = app->mv_plain.
+    DATA block LIKE app->mv_html.
+    block = app->mv_html.
+    DATA plain LIKE app->mv_plain.
+    plain = app->mv_plain.
     app->mv_frame = abap_true.
     app->refresh( ).
     " the frame goes around the block; the plain text and the files do not have it
