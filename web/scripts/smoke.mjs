@@ -21,6 +21,8 @@ try {
   const visible = text => page.getByText(text, {exact: false}).first().waitFor({timeout: 90000});
   await page.goto(url, {waitUntil: "domcontentloaded"});
   await visible("ORDER_CONFIRMATION / EN / 5 paragraphs");
+  const frameField = page.getByPlaceholder("Approved HTTPS destination");
+  assert.equal(await frameField.count(), 0, "The email frame is off without ?frame=1");
 
   async function checkExport(button, filename, signature) {
     const [file] = await Promise.all([page.waitForEvent("download"), click(button)]);
@@ -40,6 +42,22 @@ try {
   await page.keyboard.press('Alt+m');
   await page.locator('details[open] nav a[href="/app-branding-editor/"]').waitFor();
   await page.keyboard.press('Alt+m');
+
+  // The email frame, as app-html-editor had it: ?frame=1 starts with it, the box switches it.
+  async function htmlSource() {
+    const [file] = await Promise.all([page.waitForEvent("download"), click("HTML source")]);
+    return (await fs.readFile(await file.path())).toString();
+  }
+  await page.goto(url + "?frame=1", {waitUntil: "domcontentloaded"});
+  await visible("Dispatch notice / EN / 5 paragraphs");
+  await frameField.waitFor();
+  const framed = await htmlSource();
+  assert.match(framed, /^<div style="max-width:680px[^>]*><h2 style="color:#963742">Dispatch notice<\/h2><\/div><h1>Order 4711<\/h1>/);
+  await checkExport("PDF", "message.pdf", "%PDF");
+  await checkExport("DOCX", "message.docx", "PK");
+  await page.getByRole("checkbox", {name: "Email frame", exact: true}).click();
+  await frameField.waitFor({state: "detached"});
+  assert.match(await htmlSource(), /^<h1>Order 4711<\/h1>/);
   assert.deepEqual(failures, []);
 } catch (error) {
   console.error(await page?.locator("body").innerText({timeout: 3000}).catch(() => ""));
