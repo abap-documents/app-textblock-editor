@@ -36,6 +36,7 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS framed IMPORTING body TYPE string RETURNING VALUE(result) TYPE string.
     METHODS save.
     METHODS restore IMPORTING append_mode TYPE abap_bool DEFAULT abap_false.
+    METHODS uploaded_text RETURNING VALUE(result) TYPE string.
 ENDCLASS.
 
 CLASS z2ui5_cl_text_editor IMPLEMENTATION.
@@ -57,7 +58,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
           IF strlen( mv_upload ) > 14000000.
             RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Choose a file smaller than 10 MB.`.
           ENDIF.
-          mv_source = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( z2ui5_cl_utk_util_context=>conv_get_xstring_by_data_uri( mv_upload ) ).
+          mv_source = uploaded_text( ).
         ENDIF.
         CASE event.
           WHEN `SAVE`. save( ).
@@ -128,6 +129,17 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       footer->button( text = mv_action href = mv_link ).
     ENDIF.
     result = header->render( ) && body && footer->render( ).
+  ENDMETHOD.
+
+  METHOD uploaded_text.
+    DATA mark TYPE x LENGTH 3.
+    DATA(content) = z2ui5_cl_utk_util_context=>conv_get_xstring_by_data_uri( mv_upload ).
+    " Notepad and Excel save UTF-8 with a byte order mark in front. It is not part of the text.
+    mark = content.
+    IF mark = 'EFBBBF'.
+      content = content+3.
+    ENDIF.
+    result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( content ).
   ENDMETHOD.
 
   METHOD download.
