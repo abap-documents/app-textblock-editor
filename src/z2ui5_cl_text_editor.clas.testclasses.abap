@@ -4,6 +4,7 @@ CLASS z2ui5_cl_text_editor DEFINITION LOCAL FRIENDS ltcl_app.
 CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS example FOR TESTING.
+    METHODS upload_with_bom FOR TESTING.
     METHODS outputs FOR TESTING.
     METHODS text_block_as_before FOR TESTING.
     METHODS email_frame_as_html_editor FOR TESTING.
@@ -12,6 +13,18 @@ CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
 ENDCLASS.
 
 CLASS ltcl_app IMPLEMENTATION.
+  METHOD upload_with_bom.
+    " EF BB BF in front of two lines with CRLF: a text file as Notepad saves it as UTF-8
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_upload = `data:text/plain;base64,77u/IyBPcmRlciAmT1JERVImDQpEZWFyIGN1c3RvbWVyDQo=`.
+    app->mv_source = app->uploaded_text( ).
+    app->mv_values = `ORDER=4711`.
+    app->mv_type = `Success`.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_html exp = `<h1>Order 4711</h1><p>Dear customer</p>` ).
+  ENDMETHOD.
+
   METHOD example.
     DATA(app) = NEW z2ui5_cl_text_editor( ).
     app->example( ).

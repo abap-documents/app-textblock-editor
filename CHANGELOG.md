@@ -4,6 +4,10 @@
 
 English only. The tools menu has no language button and no German texts. Its HTML link opens the email frame of the Text Block Editor.
 
+An uploaded text file that starts with a byte order mark - as Notepad and Excel save UTF-8 - is read without it. The mark stayed in front of the first line, so its `# ` was not taken as a heading: the line came out as a paragraph that began with an invisible character and the number sign.
+
+The tools package is taken at the commit where the menu also opens with the Option key of a Mac (Option+M, Z and Y arrive there as µ, Ω and ¥), where `adoc-app-deps` stops when `package.json` and `web/package.json` name it at different commits, and where the unit tests no longer run the copy of `src` a page build left in `.deps`.
+
 ## 0.6.0
 
 Include the HTML Editor: the box **Email frame** puts the block into the frame `z2ui5_cl_html_editor` of app-html-editor 0.5.0 produced - heading, optional logo, optional button, wine or ocean theme - and `?frame=1` opens the editor that way. With the frame off the editor is unchanged. abap-html is a new dependency. Migration: install abap-html, remove the package of app-html-editor before pulling this release, and open `?app_start=z2ui5_cl_text_editor&frame=1` where `?app_start=z2ui5_cl_html_editor` was used.
