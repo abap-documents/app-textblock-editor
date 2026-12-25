@@ -20,8 +20,8 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_not_initial( app->mv_status ).
     cl_abap_unit_assert=>assert_char_cp( act = app->mv_html exp = `*<h1>Order 4711</h1>*<ul>*` ).
     app->save( ).
-    app->mv_language = `DE`.
-    app->mv_source = `# Auftrag &ORDER&`.
+    app->mv_language = `EN-US`.
+    app->mv_source = `# Purchase order &ORDER&`.
     app->save( ).
     app->mv_revision = `1`.
     app->restore( ).
