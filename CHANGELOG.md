@@ -1,5 +1,9 @@
 # Changes
 
+## 0.6.1
+
+English only. The tools menu has no Deutsch button and no German texts. Its HTML link opens the email frame of the Text Block Editor.
+
 ## 0.6.0
 
 Include the HTML Editor: the box **Email frame** puts the block into the frame `z2ui5_cl_html_editor` of app-html-editor 0.5.0 produced - heading, optional logo, optional button, wine or ocean theme - and `?frame=1` opens the editor that way. With the frame off the editor is unchanged. abap-html is a new dependency. Migration: install abap-html, remove the package of app-html-editor before pulling this release, and open `?app_start=z2ui5_cl_text_editor&frame=1` where `?app_start=z2ui5_cl_html_editor` was used.
