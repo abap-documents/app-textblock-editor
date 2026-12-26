@@ -130,6 +130,11 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     IF fields IS NOT INITIAL.
       mv_status = |{ mv_status } / Fields { fields }|.
     ENDIF.
+    IF mv_frame = abap_true AND mv_link IS NOT INITIAL AND mv_link NP `https://+*`.
+      " the frame shows the caption of such a button as plain text
+      mv_type = `Warning`.
+      mv_status = |The button has no link. Enter an address that starts with https://. { mv_status }|.
+    ENDIF.
     mt_versions = history.
   ENDMETHOD.
 
@@ -313,22 +318,28 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `headerText` v = `Formatted preview` ).
     left->tag( `Label`
         )->a( n = `text` v = COND #( WHEN mv_frame = abap_true THEN `Report or email title` ELSE `Block name` )
+        )->a( n = `labelFor` v = `blockName`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `Input`
+        )->a( n = `id` v = `blockName`
         )->a( n = `value` v = client->_bind( mv_name ) ).
     left->tag( `Label`
         )->a( n = `text` v = `Language key`
+        )->a( n = `labelFor` v = `language`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `Input`
+        )->a( n = `id` v = `language`
         )->a( n = `value` v = client->_bind( mv_language )
         )->a( n = `maxLength` v = `5` ).
     left->tag( `Label`
         )->a( n = `text` v = `One paragraph per line`
+        )->a( n = `labelFor` v = `source`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `TextArea`
+        )->a( n = `id` v = `source`
         )->a( n = `value` v = client->_bind( mv_source )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `10` ).
@@ -340,9 +351,11 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `text` v = `Prefix a line with # for a heading, - for a list, * for bold, / for italic or _ for underline. Use a space after the prefix.` ).
     left->tag( `Label`
         )->a( n = `text` v = `Values (one NAME=value per line)`
+        )->a( n = `labelFor` v = `values`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `TextArea`
+        )->a( n = `id` v = `values`
         )->a( n = `value` v = client->_bind( mv_values )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `5` ).
@@ -370,18 +383,22 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     ENDIF.
     right->tag( `Label`
         )->a( n = `text` v = `Plain text`
+        )->a( n = `labelFor` v = `plain`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     right->tag( `TextArea`
+        )->a( n = `id` v = `plain`
         )->a( n = `value` v = client->_bind( mv_plain )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `7`
         )->a( n = `editable` v = `false` ).
     right->tag( `Label`
         )->a( n = `text` v = `HTML fragment`
+        )->a( n = `labelFor` v = `html`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     right->tag( `TextArea`
+        )->a( n = `id` v = `html`
         )->a( n = `value` v = client->_bind( mv_html )
         )->a( n = `width` v = `100%`
         )->a( n = `rows` v = `6`
@@ -390,9 +407,11 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `headerText` v = `Versions in this session` ).
     left->tag( `Label`
         )->a( n = `text` v = `Version number`
+        )->a( n = `labelFor` v = `revision`
         )->a( n = `width` v = `100%`
         )->a( n = `class` v = `sapUiSmallMarginTop` ).
     left->tag( `Input`
+        )->a( n = `id` v = `revision`
         )->a( n = `value` v = client->_bind( mv_revision ) ).
     left->tag( `Button`
         )->a( n = `text` v = `Restore`
