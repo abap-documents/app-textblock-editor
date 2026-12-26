@@ -52,10 +52,22 @@ the revisions in [.github/upstream.json](.github/upstream.json) under
 app's ABAP Unit tests on the transpiled framework. Run `npm run test:unit`
 to repeat just the ABAP tests.
 
+[abaplint.jsonc](abaplint.jsonc) lists every rule of abaplint. The compatibility check
+reads it as plain JSON and applies it to the 7.02 source as well, so the reasons for
+the rules that are off or limited stand here:
+
+- `object_naming`, `class_attribute_names`, `method_parameter_names`, `local_variable_names`: they ask for prefixes, `no_prefixes` forbids them. The names here are mixed, and the public ones cannot change.
+- `no_public_attributes`: abap2UI5 binds the public attributes of an app to the view.
+- `line_break_multiple_parameters`, `keep_single_parameter_on_one_line`: they contradict the layout of the view builder chains, one call per line.
+- `no_inline_in_optional_branches`: contradicts `prefer_inline`, it reports even `LOOP AT ... INTO DATA(...)`.
+- `prefer_raise_exception_new`: `RAISE EXCEPTION NEW` needs ABAP 7.52.
+- `types_naming` also accepts the `temp1_...` types the downport to 7.02 generates.
+- The files `zabapdoc_cl_adoc_tb_*` are copies from the `optional` folder of abap-textblocks. Four rules skip them until they change there.
+
 ## Browser demo
 
-The [PDF editor](https://github.com/abap-documents/app-pdf-form-editor) provides
-the browser bootstrap and webpack configuration (MIT, see web/LICENSE).
+The browser bootstrap and webpack configuration were first written for the
+[PDF editor](https://github.com/abap-documents/app-pdf-form-editor) (MIT, see web/LICENSE).
 The ABAP runs in the tab using an in-memory database. OpenUI5 loads from
 its CDN. Use sample data and download any results before refreshing.
 
@@ -86,14 +98,14 @@ The compatibility workflow checks Cloud syntax and rewrites a copy for Standard 
 
 Open this editor from a [Studio project](https://abap-documents.github.io/app-document-studio/projects.html) on the same origin. The editor consumes the transfer once in the same tab. Use synthetic data only. Return to Studio to change the source project.
 
-## 0.3.0
+## Return to Studio
 
-Return processed editor fields to the originating Studio project.
+The editor returns its processed fields to the Studio project it was opened from.
 
 Use Preview or another editor action before choosing Return snapshot to Studio. The browser sends the latest processed field values back to the same tab, not an uploaded file. Save a project revision there. The standalone editor never creates a return transfer.
 
-## 0.4.0
+## Tools menu
 
-Add a tools menu, navigation between editors and local text undo and redo.
+The menu of the browser demo leads to the other editors and offers undo and redo of text input.
 
 Use Alt+M to open the menu. Alt+Z and Alt+Y step through the last 50 text input events on still-mounted fields. Re-rendered controls, files and server actions are outside that history. Process the edited data with Preview before returning to Studio. Menu links open separate tabs.

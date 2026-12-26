@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased
+
+Values with Windows line ends are read as the template already was: the carriage return no longer ends up in the value, and a blank line between two values is skipped instead of being refused.
+
+Saving a text of more than 50000 characters names the length as the reason, and the limit of 50 versions has its own message. Appending a version to an empty text no longer puts an empty paragraph in front. The status line leaves out `Fields` for a text without placeholders and says `1 paragraph`.
+
+abaplint 2.120.154 with every rule that fits the code. The README lists the ones that are off and why.
+
 ## 0.6.1
 
 English only. The tools menu has no language button and no German texts. Its HTML link opens the email frame of the Text Block Editor.

@@ -9,6 +9,10 @@ CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS text_block_as_before FOR TESTING.
     METHODS email_frame_as_html_editor FOR TESTING.
     METHODS frame_keeps_text_and_files FOR TESTING.
+    METHODS values_with_crlf FOR TESTING.
+    METHODS status_without_fields FOR TESTING.
+    METHODS append_version FOR TESTING.
+    METHODS version_limit FOR TESTING.
     METHODS second_input IMPORTING app TYPE REF TO z2ui5_cl_text_editor.
 ENDCLASS.
 
@@ -41,6 +45,7 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = app->mv_language exp = `EN` ).
     cl_abap_unit_assert=>assert_equals( act = lines( app->history ) exp = 2 ).
   ENDMETHOD.
+
   METHOD outputs.
     DATA(app) = NEW z2ui5_cl_text_editor( ).
     app->example( ).
@@ -49,6 +54,75 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_char_cp( act = app->mv_html exp = `*A &amp; B*` ).
     cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_pdf=>render( app->build( ) ) ).
     cl_abap_unit_assert=>assert_not_initial( zabapdoc_cl_adoc_tb_docx=>render( app->build( ) ) ).
+  ENDMETHOD.
+
+  METHOD values_with_crlf.
+    " Lines pasted or handed over with CRLF, an empty and a blank line between them
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_source = `&A&-&B&`.
+    app->mv_values = |A=1\r\n\r\n  \r\nB=2\r\n|.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_plain exp = `1-2` ).
+    app->mv_values = |A=1\nB|.
+    TRY.
+        app->refresh( ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+        cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*NAME=value*` ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD status_without_fields.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_source = `Hello`.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_status exp = `ORDER_CONFIRMATION / EN / 1 paragraph` ).
+  ENDMETHOD.
+
+  METHOD append_version.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_source = `Hello`.
+    app->save( ).
+    app->restore( abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_source exp = |Hello\nHello| ).
+    " nothing to append to: the text is the version, without an empty first paragraph
+    CLEAR app->mv_source.
+    app->restore( abap_true ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_source exp = `Hello` ).
+    app->mv_revision = `2`.
+    TRY.
+        app->restore( ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+        cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*existing version*` ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD version_limit.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_source = repeat( val = `x` occ = 50001 ).
+    TRY.
+        app->save( ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(too_long).
+        " the reason is the length, not the number of versions
+        cl_abap_unit_assert=>assert_char_cp( act = too_long->get_text( ) exp = `*50000 characters*` ).
+    ENDTRY.
+    app->mv_source = `Hello`.
+    DO 50 TIMES.
+      app->save( ).
+    ENDDO.
+    TRY.
+        app->save( ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH z2ui5_cx_utk_util_error INTO DATA(too_many).
+        cl_abap_unit_assert=>assert_char_cp( act = too_many->get_text( ) exp = `*50 versions*` ).
+    ENDTRY.
+    cl_abap_unit_assert=>assert_equals( act = lines( app->history ) exp = 50 ).
   ENDMETHOD.
 
   METHOD second_input.
@@ -64,10 +138,10 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = app->mv_name exp = `ORDER_CONFIRMATION` ).
     cl_abap_unit_assert=>assert_equals(
       act = app->mv_html
-      exp = `<h1>Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li>` &&
-            `</ul>` ).
+      exp = |<h1>Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li>| &&
+            |</ul>| ).
     cl_abap_unit_assert=>assert_equals( act = app->mv_status
-      exp = `ORDER_CONFIRMATION / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
+                                        exp = `ORDER_CONFIRMATION / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
     second_input( app ).
     app->refresh( ).
     cl_abap_unit_assert=>assert_equals(
@@ -86,11 +160,11 @@ CLASS ltcl_app IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = app->mv_action exp = `Open order` ).
     cl_abap_unit_assert=>assert_equals(
       act = app->mv_html
-      exp = `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"><h2 style="color:#963742">Dispatch notice</h2></div><h1>` &&
-            `Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li></ul>` &&
-            `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"></div>` ).
+      exp = |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"><h2 style="color:#963742">Dispatch notice</h2></div><h1>| &&
+            |Order 4711</h1><p>Dear Alex Miller,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Dock 4.</li></ul>| &&
+            |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745"></div>| ).
     cl_abap_unit_assert=>assert_equals( act = app->mv_status
-      exp = `Dispatch notice / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
+                                        exp = `Dispatch notice / EN / 5 paragraphs / Fields CUSTOMER, LOCATION, ORDER` ).
     second_input( app ).
     app->mv_ocean = abap_true.
     app->mv_logo = `logo1`.
@@ -99,11 +173,11 @@ CLASS ltcl_app IMPLEMENTATION.
     app->refresh( ).
     cl_abap_unit_assert=>assert_equals(
       act = app->mv_html
-      exp = `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">` &&
-            `<img style="max-width:100%;height:auto" alt="Logo" src="cid:logo1"><h2 style="color:#13566D">Ready &amp; waiting</h2></div><h1>Order 1</h1><p>` &&
-            `Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>` &&
-            `<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">` &&
-            `<a style="display:inline-block;padding:10px;color:white;background:#13566D" href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></div>` ).
+      exp = |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">| &&
+            |<img style="max-width:100%;height:auto" alt="Logo" src="cid:logo1"><h2 style="color:#13566D">Ready &amp; waiting</h2></div><h1>Order 1</h1><p>| &&
+            |Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>| &&
+            |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">| &&
+            |<a style="display:inline-block;padding:10px;color:white;background:#13566D" href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></div>| ).
   ENDMETHOD.
 
   METHOD frame_keeps_text_and_files.
