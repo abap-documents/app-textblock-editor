@@ -31,6 +31,9 @@ try {
     assert.ok(content.includes(signature), "Unexpected export content");
     console.log(url, filename, content.length, "bytes");
   }
+  // Every field has the name its label shows.
+  for (const name of ["Block name", "Language key", "One paragraph per line", "Values (one NAME=value per line)", "Plain text", "HTML fragment", "Version number"])
+    assert.equal(await page.getByRole("textbox", {name, exact: true}).count(), 1, name);
   await checkExport("PDF", "message.pdf", "%PDF");
   await checkExport("HTML source", "message.html.txt", "<");
   await page.evaluate(app => sessionStorage.setItem("adoc.transfer." + app, JSON.stringify({
@@ -58,6 +61,9 @@ try {
   const color = (locator, name) => locator.evaluate((node, name) => getComputedStyle(node)[name], name);
   assert.equal(await color(preview.getByText("Dispatch notice", {exact: true}), "color"), "rgb(150, 55, 66)");
   assert.equal(await preview.getByText("Open order", {exact: true}).count(), 0, "No button without a destination");
+  await frameField.fill("http://example.org/orders/4711");
+  await click("Preview");
+  await visible("The button has no link.");
   await frameField.fill("https://example.org/orders/4711");
   await click("Preview");
   const button = preview.getByRole("link", {name: "Open order", exact: true});
