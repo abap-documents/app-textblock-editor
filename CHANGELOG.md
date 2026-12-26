@@ -6,6 +6,10 @@ Values with Windows line ends are read as the template already was: the carriage
 
 Saving a text of more than 50000 characters names the length as the reason, and the limit of 50 versions has its own message. Appending a version to an empty text no longer puts an empty paragraph in front. The status line leaves out `Fields` for a text without placeholders and says `1 paragraph`.
 
+The preview of an email frame shows the frame: the title in the color of the theme, the logo's place and the button. It was shown as plain text without them. The message stands in an isolated frame, where no script runs and no link opens.
+
+The picture in the README shows the current editor.
+
 abaplint 2.120.154 with every rule that fits the code. The README lists the ones that are off and why.
 
 ## 0.6.1
