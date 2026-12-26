@@ -6,9 +6,14 @@ ENDCLASS.
 
 CLASS zabapdoc_cl_adoc_tb_docx IMPLEMENTATION.
   METHOD render.
-    DATA(doc) = zabapdoc_cl_adoc_docx=>create( ).
-    LOOP AT block->document_lines( ) INTO DATA(p).
-      DATA(body) = p-tdline.
+    DATA doc TYPE REF TO zabapdoc_cl_adoc_docx_doc.
+    DATA temp1 TYPE zabapdoc_cl_adoc_textblocks=>ty_lines.
+    DATA p LIKE LINE OF temp1.
+    DATA body LIKE p-tdline.
+    doc = zabapdoc_cl_adoc_docx=>create( ).
+    temp1 = block->document_lines( ).
+    LOOP AT temp1 INTO p.
+      body = p-tdline.
       IF p-tdformat = `H1`.
         doc->heading( body ).
       ELSE.

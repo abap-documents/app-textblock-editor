@@ -6,10 +6,16 @@ ENDCLASS.
 
 CLASS zabapdoc_cl_adoc_tb_pdf IMPLEMENTATION.
   METHOD render.
-    DATA(pdf) = zabapdoc_cl_adoc_pdf=>create( ).
-    DATA(layout) = NEW zabapdoc_cl_adoc_pdf_layout( pdf ).
-    LOOP AT block->document_lines( ) INTO DATA(p).
-      DATA(body) = p-tdline.
+    DATA pdf TYPE REF TO zabapdoc_cl_adoc_pdf.
+    DATA layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout.
+    DATA temp1 TYPE zabapdoc_cl_adoc_textblocks=>ty_lines.
+    DATA p LIKE LINE OF temp1.
+    DATA body LIKE p-tdline.
+    pdf = zabapdoc_cl_adoc_pdf=>create( ).
+    CREATE OBJECT layout TYPE zabapdoc_cl_adoc_pdf_layout EXPORTING pdf = pdf.
+    temp1 = block->document_lines( ).
+    LOOP AT temp1 INTO p.
+      body = p-tdline.
       IF p-tdformat = `H1`.
         layout->set_font( font = pdf->font( `Helvetica-Bold` ) size = 16 ).
       ELSE.
