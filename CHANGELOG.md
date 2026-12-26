@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.6.1
 
 Values with Windows line ends are read as the template already was: the carriage return no longer ends up in the value, and a blank line between two values is skipped instead of being refused.
 
@@ -11,8 +11,6 @@ The preview of an email frame shows the frame: the title in the color of the the
 The picture in the README shows the current editor.
 
 abaplint 2.120.154 with every rule that fits the code. The README lists the ones that are off and why.
-
-## 0.6.1
 
 English only. The tools menu has no language button and no German texts. Its HTML link opens the email frame of the Text Block Editor.
 
