@@ -9,6 +9,7 @@ CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS text_block_as_before FOR TESTING.
     METHODS email_frame_as_html_editor FOR TESTING.
     METHODS frame_keeps_text_and_files FOR TESTING.
+    METHODS frame_preview FOR TESTING.
     METHODS values_with_crlf FOR TESTING.
     METHODS status_without_fields FOR TESTING.
     METHODS append_version FOR TESTING.
@@ -178,6 +179,17 @@ CLASS ltcl_app IMPLEMENTATION.
             |Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>| &&
             |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">| &&
             |<a style="display:inline-block;padding:10px;color:white;background:#13566D" href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></div>| ).
+  ENDMETHOD.
+
+  METHOD frame_preview.
+    " the message is the document of an isolated frame, so its markup is escaped in the attribute
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->mv_frame = abap_true.
+    app->example( ).
+    app->mv_link = `https://example.org/?a=1&b="2"`.
+    app->refresh( ).
+    cl_abap_unit_assert=>assert_char_cp( act = app->mv_preview exp = `<iframe *sandbox=""*srcdoc="&lt;div style=&quot;max-width*Open order*"></iframe>` ).
+    cl_abap_unit_assert=>assert_equals( act = count( val = app->mv_preview sub = `<` ) exp = 2 ).
   ENDMETHOD.
 
   METHOD frame_keeps_text_and_files.

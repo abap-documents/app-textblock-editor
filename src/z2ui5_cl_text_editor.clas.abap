@@ -15,6 +15,7 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA mv_values TYPE string.
     DATA mv_html TYPE string.
     DATA mv_plain TYPE string.
+    DATA mv_preview TYPE string.
     DATA mv_revision TYPE string.
     DATA mt_versions TYPE STANDARD TABLE OF ty_revision WITH EMPTY KEY.
     DATA mv_upload TYPE string.
@@ -39,6 +40,7 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS check_input.
     METHODS build RETURNING VALUE(result) TYPE REF TO zabapdoc_cl_adoc_textblocks.
     METHODS framed IMPORTING body TYPE string RETURNING VALUE(result) TYPE string.
+    METHODS preview IMPORTING html TYPE string RETURNING VALUE(result) TYPE string.
     METHODS save.
     METHODS restore IMPORTING append_mode TYPE abap_bool DEFAULT abap_false.
     METHODS uploaded_text RETURNING VALUE(result) TYPE string.
@@ -93,7 +95,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       CATCH cx_root INTO DATA(error).
         mv_type = `Error`.
         mv_status = error->get_text( ).
-        CLEAR: mv_plain, mv_html.
+        CLEAR: mv_plain, mv_html, mv_preview.
     ENDTRY.
     CLEAR: mv_upload, mv_filename.
     view_display( ).
@@ -118,6 +120,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     mv_html = text->to_html( ).
     IF mv_frame = abap_true.
       mv_html = framed( mv_html ).
+      mv_preview = preview( mv_html ).
     ENDIF.
     mv_plain = text->to_text( ).
     DATA(count) = lines( text->template( ) ).
@@ -139,6 +142,12 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       footer->button( text = mv_action href = mv_link ).
     ENDIF.
     result = header->render( ) && body && footer->render( ).
+  ENDMETHOD.
+
+  METHOD preview.
+    " The message as a mail client shows it. The sandbox lets no script run and no link open.
+    result = |<iframe title="Email preview" sandbox="" style="width:100%;height:24rem;border:0;background:white" srcdoc="| &&
+             |{ escape( val = html format = cl_abap_format=>e_html_attr ) }"></iframe>|.
   ENDMETHOD.
 
   METHOD uploaded_text.
@@ -235,6 +244,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns` v = `sap.m`
         )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+        )->a( n = `xmlns:core` v = `sap.ui.core`
         )->a( n = `xmlns:l` v = `sap.ui.layout`
         )->a( n = `xmlns:z2ui5` v = `z2ui5.cc`
         )->a( n = `displayBlock` v = `true`
@@ -349,9 +359,15 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
       left->tag( `Input` )->a( n = `value` v = client->_bind( mv_action ) )->a( n = `placeholder` v = `Button caption` ).
       left->tag( `Input` )->a( n = `value` v = client->_bind( mv_link ) )->a( n = `placeholder` v = `Approved HTTPS destination` ).
     ENDIF.
-    right->tag( `FormattedText`
-        )->a( n = `htmlText` v = client->_bind( mv_html )
-        )->a( n = `class` v = `sapUiSmallMarginBottom` ).
+    IF mv_frame = abap_true.
+      " FormattedText drops div and style: the frame lost its title color and its button.
+      right->tag( n = `HTML` ns = `core`
+          )->a( n = `content` v = client->_bind( mv_preview ) ).
+    ELSE.
+      right->tag( `FormattedText`
+          )->a( n = `htmlText` v = client->_bind( mv_html )
+          )->a( n = `class` v = `sapUiSmallMarginBottom` ).
+    ENDIF.
     right->tag( `Label`
         )->a( n = `text` v = `Plain text`
         )->a( n = `width` v = `100%`

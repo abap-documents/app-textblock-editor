@@ -53,10 +53,21 @@ try {
   await frameField.waitFor();
   const framed = await htmlSource();
   assert.match(framed, /^<div style="max-width:680px[^>]*><h2 style="color:#963742">Dispatch notice<\/h2><\/div><h1>Order 4711<\/h1>/);
+  // The preview shows the frame itself: its title in the color of the theme and its button.
+  const preview = page.frameLocator('iframe[title="Email preview"]');
+  const color = (locator, name) => locator.evaluate((node, name) => getComputedStyle(node)[name], name);
+  assert.equal(await color(preview.getByText("Dispatch notice", {exact: true}), "color"), "rgb(150, 55, 66)");
+  assert.equal(await preview.getByText("Open order", {exact: true}).count(), 0, "No button without a destination");
+  await frameField.fill("https://example.org/orders/4711");
+  await click("Preview");
+  const button = preview.getByRole("link", {name: "Open order", exact: true});
+  await button.waitFor({timeout: 15000});
+  assert.equal(await color(button, "backgroundColor"), "rgb(150, 55, 66)");
   await checkExport("PDF", "message.pdf", "%PDF");
   await checkExport("DOCX", "message.docx", "PK");
   await page.getByRole("checkbox", {name: "Email frame", exact: true}).click();
   await frameField.waitFor({state: "detached"});
+  assert.equal(await page.locator('iframe[title="Email preview"]').count(), 0);
   assert.match(await htmlSource(), /^<h1>Order 4711<\/h1>/);
   assert.deepEqual(failures, []);
 } catch (error) {
