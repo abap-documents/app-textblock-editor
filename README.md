@@ -37,7 +37,7 @@ own package. The links point to the revisions used for verification.
 - [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/3e91ecfbf7395b7835b0e93eed42912b9de1423d)
 - [abap-docx](https://github.com/abap-documents/abap-docx/tree/9fb00611c905b375657fa29e17ec20f6143bb24e)
 - [abap-html](https://github.com/abap-documents/abap-html/tree/8dd095445caf5674d90ae69b34711754a64bf838)
-- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/a31a0de0d792ff0b8afef10b25dd9d2537fd3c93)
+- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/1872758b9c2210f48c3f93860b0d25094de96464)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
 Choose **Example** to replace the current work with the sample. Edits live
