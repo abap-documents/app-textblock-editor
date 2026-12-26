@@ -9,19 +9,19 @@
   },
   "abap-pdf": {
     "url": "https://github.com/abap-documents/abap-pdf",
-    "commit": "c6ebbd0f4ee6f9d666b7762f21654d323853fd18"
+    "commit": "3e91ecfbf7395b7835b0e93eed42912b9de1423d"
   },
   "abap-docx": {
     "url": "https://github.com/abap-documents/abap-docx",
-    "commit": "ebc4489b79fa970d96009626094bb53ce2094080"
+    "commit": "9fb00611c905b375657fa29e17ec20f6143bb24e"
   },
   "abap-html": {
     "url": "https://github.com/abap-documents/abap-html",
-    "commit": "4f11bbef75eb1bea31e1163774cfc047bb4e33d9"
+    "commit": "8dd095445caf5674d90ae69b34711754a64bf838"
   },
   "abap-textblocks": {
     "url": "https://github.com/abap-documents/abap-textblocks",
-    "commit": "7223e48a8e41dbd369e3451b06cb8155ac14e97f"
+    "commit": "a31a0de0d792ff0b8afef10b25dd9d2537fd3c93"
   },
   "sap": {
     "url": "https://github.com/abapedia/steampunk-2305-api-intersect-702",
