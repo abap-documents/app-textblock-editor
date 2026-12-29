@@ -21,7 +21,7 @@ try {
   const visible = text => page.getByText(text, {exact: false}).first().waitFor({timeout: 90000});
   await page.goto(url, {waitUntil: "domcontentloaded"});
   await visible("ORDER_CONFIRMATION / EN / 5 paragraphs");
-  const frameField = page.getByPlaceholder("Approved HTTPS destination");
+  const frameField = page.getByRole("textbox", {name: "Button link (https://)", exact: true});
   assert.equal(await frameField.count(), 0, "The email frame is off without ?frame=1");
 
   async function checkExport(button, filename, signature) {
@@ -36,6 +36,17 @@ try {
     assert.equal(await page.getByRole("textbox", {name, exact: true}).count(), 1, name);
   await checkExport("PDF", "message.pdf", "%PDF");
   await checkExport("HTML source", "message.html.txt", "<");
+  // A text file in the code page of Windows is read; one with no text keeps what is there.
+  const source = page.getByRole("textbox", {name: "One paragraph per line", exact: true});
+  const open = (name, buffer) => page.locator("input[type=file]").first().setInputFiles({name, mimeType: "text/plain", buffer});
+  await open("windows.txt", Buffer.from("Gr\xf6\xdfe \x80 5\r\n", "latin1"));
+  await visible("ORDER_CONFIRMATION / EN / 1 paragraph");
+  assert.match(await source.inputValue(), /^Größe € 5/);
+  await open("empty.txt", Buffer.from([0xEF, 0xBB, 0xBF]));
+  await visible("The current text is unchanged.");
+  assert.match(await source.inputValue(), /^Größe € 5/);
+  await click("Save version");
+  await visible("Saved as version 1.");
   await page.evaluate(app => sessionStorage.setItem("adoc.transfer." + app, JSON.stringify({
     project: {name: "Smoke"}, title: "Smoke", buyer: "Example", number: "42", rows: "Pump;2;", source: "Hello", until: Date.now()+60000
   })), "z2ui5_cl_text_editor");
@@ -68,7 +79,12 @@ try {
   await click("Preview");
   const button = preview.getByRole("link", {name: "Open order", exact: true});
   await button.waitFor({timeout: 15000});
-  assert.equal(await color(button, "backgroundColor"), "rgb(150, 55, 66)");
+  // Outlook gives a link no box: the cell around it has the color of the button.
+  assert.equal(await color(button.locator("xpath=ancestor::td[1]"), "backgroundColor"), "rgb(150, 55, 66)");
+  assert.equal(await color(button, "color"), "rgb(255, 255, 255)");
+  // The other theme shows at once.
+  await page.getByRole("checkbox", {name: "Ocean theme", exact: true}).click();
+  await page.waitForFunction(() => !document.querySelector('iframe[title="Email preview"]').srcdoc.includes("#963742"), null, {timeout: 15000});
   await checkExport("PDF", "message.pdf", "%PDF");
   await checkExport("DOCX", "message.docx", "PK");
   await page.getByRole("checkbox", {name: "Email frame", exact: true}).click();

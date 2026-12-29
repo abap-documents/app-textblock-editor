@@ -34,10 +34,10 @@ own package. The links point to the revisions used for verification.
 
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5/tree/24a7703b76542c03cdf1b88826843f39f2b34adf)
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit/tree/c5ce28796af47fb71d4bfbec6ece95b40ee49ef9)
-- [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/102bad8a63d760636ab20a647b05bebbac5d7a75)
-- [abap-docx](https://github.com/abap-documents/abap-docx/tree/9fb00611c905b375657fa29e17ec20f6143bb24e)
-- [abap-html](https://github.com/abap-documents/abap-html/tree/8dd095445caf5674d90ae69b34711754a64bf838)
-- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/c70535939f23c1bd128e09764b5142746ce2b8fe)
+- [abap-pdf](https://github.com/abap-documents/abap-pdf/tree/c84a938338d72664c715f0c402f4db3a1c7a5c2c)
+- [abap-docx](https://github.com/abap-documents/abap-docx/tree/bb088a8d7ba6fb8bc7134325ea9eb98efed7b7ef)
+- [abap-html](https://github.com/abap-documents/abap-html/tree/f7dd8a46cb51441ecd129fab6e18273b59668f72)
+- [abap-textblocks](https://github.com/abap-documents/abap-textblocks/tree/91eddcb7c7231f2915643a548a3d27cc3196f59c)
 
 Open `?app_start=z2ui5_cl_text_editor` on your abap2UI5 endpoint.
 Choose **Example** to replace the current work with the sample. Edits live

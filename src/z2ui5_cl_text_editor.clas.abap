@@ -43,7 +43,9 @@ CLASS z2ui5_cl_text_editor DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS preview IMPORTING html TYPE string RETURNING VALUE(result) TYPE string.
     METHODS save.
     METHODS restore IMPORTING append_mode TYPE abap_bool DEFAULT abap_false.
+    METHODS open_text.
     METHODS uploaded_text RETURNING VALUE(result) TYPE string.
+    METHODS windows_text IMPORTING content TYPE xstring RETURNING VALUE(result) TYPE string.
 ENDCLASS.
 
 CLASS z2ui5_cl_text_editor IMPLEMENTATION.
@@ -65,7 +67,7 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
           IF strlen( mv_upload ) > 14000000.
             RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Choose a file smaller than 10 MB.`.
           ENDIF.
-          mv_source = uploaded_text( ).
+          open_text( ).
         ENDIF.
         CASE event.
           WHEN `SAVE`.
@@ -81,6 +83,9 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         mv_type = `Success`.
         " Downloads always use the current input, even without a prior preview.
         refresh( ).
+        IF event = `SAVE`.
+          mv_status = |Saved as version { mv_revision }. { mv_status }|.
+        ENDIF.
         CASE event.
           WHEN `HTML`.
             download( content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( mv_html )
@@ -155,6 +160,15 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
              |{ escape( val = html format = cl_abap_format=>e_html_attr ) }"></iframe>|.
   ENDMETHOD.
 
+  METHOD open_text.
+    DATA(text) = uploaded_text( ).
+    IF text IS INITIAL OR strlen( text ) > 50000.
+      " the current text stays
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `Open a text file with 1 to 50000 characters. The current text is unchanged.`.
+    ENDIF.
+    mv_source = text.
+  ENDMETHOD.
+
   METHOD uploaded_text.
     DATA(content) = z2ui5_cl_utk_util_context=>conv_get_xstring_by_data_uri( mv_upload ).
     " Notepad and Excel save UTF-8 with a byte order mark in front. It is not part of the text.
@@ -162,7 +176,49 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
     IF xstrlen( content ) >= 3 AND content(3) = mark.
       content = content+3.
     ENDIF.
-    result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( content ).
+    TRY.
+        result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( content ).
+      CATCH z2ui5_cx_utk_util_error.
+        result = windows_text( content ).
+    ENDTRY.
+  ENDMETHOD.
+
+  METHOD windows_text.
+    " Bytes that are no UTF-8: the text of an older editor is saved in the code page of Windows. The first 128
+    " characters are the same there; A0 to FF have the code points of Unicode, 80 to 9F their own.
+    CONSTANTS first TYPE string VALUE `E282AC C281 E2809A C692 E2809E E280A6 E280A0 E280A1 CB86 E280B0 C5A0 E280B9 C592 C28D C5BD C28F`.
+    CONSTANTS second TYPE string VALUE `C290 E28098 E28099 E2809C E2809D E280A2 E28093 E28094 CB9C E284A2 C5A1 E280BA C593 C29D C5BE C5B8`.
+    DATA utf8 TYPE string.
+    DATA offset TYPE i.
+    IF xstrlen( content ) > 200000.
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `This is no text. Save the file as UTF-8 text and open it again.`.
+    ENDIF.
+    DATA(hex) = CONV string( content ).
+    DATA(size) = strlen( hex ).
+    DATA(high) = ``.
+    DATA(low) = ``.
+    WHILE offset < size.
+      high = substring( val = hex off = offset len = 1 ).
+      low = substring( val = hex off = offset + 1 len = 1 ).
+      offset = offset + 2.
+      CASE high.
+        WHEN `8` OR `9`.
+          utf8 = utf8 && segment( val   = COND #( WHEN high = `8` THEN first ELSE second )
+                                  index = find( val = `0123456789ABCDEF` sub = low ) + 1
+                                  sep   = ` ` ).
+        WHEN `A` OR `B`.
+          utf8 = |{ utf8 }C2{ high }{ low }|.
+        WHEN `C` OR `D` OR `E` OR `F`.
+          utf8 = |{ utf8 }C3{ translate( val = high from = `CDEF` to = `89AB` ) }{ low }|.
+        WHEN OTHERS.
+          IF high = `0` AND low = `0`.
+            " a zero byte is in no such text: UTF-16, or a file that is no text at all
+            RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error EXPORTING val = `This is no text. Save the file as UTF-8 text and open it again.`.
+          ENDIF.
+          utf8 = |{ utf8 }{ high }{ low }|.
+      ENDCASE.
+    ENDWHILE.
+    result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( CONV #( utf8 ) ).
   ENDMETHOD.
 
   METHOD download.
@@ -367,10 +423,31 @@ CLASS z2ui5_cl_text_editor IMPLEMENTATION.
         )->a( n = `selected` v = client->_bind( mv_frame )
         )->a( n = `select` v = client->_event( `FRAME` ) ).
     IF mv_frame = abap_true.
-      left->tag( `CheckBox` )->a( n = `text` v = `Ocean theme` )->a( n = `selected` v = client->_bind( mv_ocean ) ).
-      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_logo ) )->a( n = `placeholder` v = `Optional logo content ID` ).
-      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_action ) )->a( n = `placeholder` v = `Button caption` ).
-      left->tag( `Input` )->a( n = `value` v = client->_bind( mv_link ) )->a( n = `placeholder` v = `Approved HTTPS destination` ).
+      left->tag( `CheckBox` )->a( n = `text` v = `Ocean theme` )->a( n = `selected` v = client->_bind( mv_ocean ) )->a( n = `select` v = client->_event( `PREVIEW` ) ).
+      left->tag( `Label`
+          )->a( n = `text` v = `Logo content ID (optional)`
+          )->a( n = `labelFor` v = `logo`
+          )->a( n = `width` v = `100%`
+          )->a( n = `class` v = `sapUiSmallMarginTop` ).
+      left->tag( `Input`
+          )->a( n = `id` v = `logo`
+          )->a( n = `value` v = client->_bind( mv_logo ) ).
+      left->tag( `Label`
+          )->a( n = `text` v = `Button caption`
+          )->a( n = `labelFor` v = `action`
+          )->a( n = `width` v = `100%`
+          )->a( n = `class` v = `sapUiSmallMarginTop` ).
+      left->tag( `Input`
+          )->a( n = `id` v = `action`
+          )->a( n = `value` v = client->_bind( mv_action ) ).
+      left->tag( `Label`
+          )->a( n = `text` v = `Button link (https://)`
+          )->a( n = `labelFor` v = `link`
+          )->a( n = `width` v = `100%`
+          )->a( n = `class` v = `sapUiSmallMarginTop` ).
+      left->tag( `Input`
+          )->a( n = `id` v = `link`
+          )->a( n = `value` v = client->_bind( mv_link ) ).
     ENDIF.
     IF mv_frame = abap_true.
       " FormattedText drops div and style: the frame lost its title color and its button.
