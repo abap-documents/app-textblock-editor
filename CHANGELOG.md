@@ -2,6 +2,14 @@
 
 ## 0.6.2
 
+A text file in the code page of Windows is read. A file with an umlaut or a euro sign from an older editor was refused with "INVALID_UTF8". A UTF-16 file or a file that is no text is refused with the advice to save it as UTF-8.
+
+A file that is empty or has more than 50000 characters no longer replaces the current text.
+
+Save version says which version it saved. Until now only the new row in the table at the end of the page showed it.
+
+The email frame follows the Ocean theme at once, as it does with every other change of the text. The logo, the caption and the link of the button have a label; they only had a placeholder, which is gone as soon as the field is filled.
+
 An address the button of an email frame cannot use is reported. Only an address that starts with https:// becomes a link; with any other one the message showed the caption as plain text and the status line said nothing.
 
 A screen reader names every field by its label, and a click on a label goes to its field. The labels stood above the fields without a connection.

@@ -5,6 +5,8 @@ CLASS ltcl_app DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS example FOR TESTING.
     METHODS upload_with_bom FOR TESTING.
+    METHODS upload_from_windows FOR TESTING.
+    METHODS upload_refused FOR TESTING.
     METHODS outputs FOR TESTING.
     METHODS text_block_as_before FOR TESTING.
     METHODS email_frame_as_html_editor FOR TESTING.
@@ -29,6 +31,36 @@ CLASS ltcl_app IMPLEMENTATION.
     app->mv_type = `Success`.
     app->refresh( ).
     cl_abap_unit_assert=>assert_equals( act = app->mv_html exp = `<h1>Order 4711</h1><p>Dear customer</p>` ).
+  ENDMETHOD.
+
+  METHOD upload_from_windows.
+    " An older editor saves in the code page of Windows: no UTF-8 as soon as the text holds an umlaut or a euro sign.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    app->mv_upload = `data:text/plain;base64,R3L232UgliA1IIANCg==`.
+    app->open_text( ).
+    cl_abap_unit_assert=>assert_equals( act = app->mv_source
+                                        exp = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring(
+                                            CONV #( `4772C3B6C39F6520E28093203520E282AC0D0A` ) ) ).
+  ENDMETHOD.
+
+  METHOD upload_refused.
+    " UTF-16, an empty file and a text that is too long: the current text stays, the message says what to do.
+    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    app->example( ).
+    DATA(before) = app->mv_source.
+    DATA(long) = z2ui5_cl_utk_util_context=>conv_encode_x_base64(
+        z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( repeat( val = `x` occ = 50001 ) ) ).
+    LOOP AT VALUE string_table( ( `//5IAGUAbABsAG8A` ) ( `77u/` ) ( long ) ) INTO DATA(file).
+      app->mv_upload = |data:text/plain;base64,{ file }|.
+      TRY.
+          app->open_text( ).
+          cl_abap_unit_assert=>fail( file ).
+        CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+          cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*open*` ).
+      ENDTRY.
+      cl_abap_unit_assert=>assert_equals( act = app->mv_source exp = before ).
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD example.
