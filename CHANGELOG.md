@@ -16,6 +16,8 @@ A screen reader names every field by its label, and a click on a label goes to i
 
 Built with abap-textblocks 0.4.1 and abap-pdf 0.11.1.
 
+The button of the email frame is a table cell with the color of the brand, so Outlook shows it as a button too.
+
 ## 0.6.1
 
 Values with Windows line ends are read as the template already was: the carriage return no longer ends up in the value, and a blank line between two values is skipped instead of being refused.

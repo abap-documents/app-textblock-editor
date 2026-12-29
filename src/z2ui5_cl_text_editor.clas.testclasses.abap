@@ -185,7 +185,7 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD email_frame_as_html_editor.
     " What z2ui5_cl_html_editor 0.5.0 of app-html-editor produced for these inputs,
-    " recorded from that class.
+    " recorded from that class; the button is that of abap-html 0.3.1.
     DATA(app) = NEW z2ui5_cl_text_editor( ).
     app->mv_frame = abap_true.
     app->example( ).
@@ -211,7 +211,9 @@ CLASS ltcl_app IMPLEMENTATION.
             |<img style="max-width:100%;height:auto" alt="Logo" src="cid:logo1"><h2 style="color:#13566D">Ready &amp; waiting</h2></div><h1>Order 1</h1><p>| &&
             |Dear A &amp; B,</p><p>Your order is ready for collection.</p><ul><li>Bring your order number.</li><li>Meet us at Here.</li></ul>| &&
             |<div style="max-width:680px;margin:auto;font:16px/1.5 Arial,sans-serif;color:#243745">| &&
-            |<a style="display:inline-block;padding:10px;color:white;background:#13566D" href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></div>| ).
+            |<table role="presentation" style="border-collapse:separate"><tr><td style="background:#13566D;mso-padding-alt:10px">| &&
+            |<a style="display:inline-block;padding:10px;font:16px/1.5 Arial,sans-serif;color:#ffffff;text-decoration:none" | &&
+            |href="https://example.org/o/1?a=1&amp;b=2">Track &lt;order&gt;</a></td></tr></table></div>| ).
   ENDMETHOD.
 
   METHOD frame_link_refused.
