@@ -79,7 +79,9 @@ try {
   await click("Preview");
   const button = preview.getByRole("link", {name: "Open order", exact: true});
   await button.waitFor({timeout: 15000});
-  assert.equal(await color(button, "backgroundColor"), "rgb(150, 55, 66)");
+  // Outlook gives a link no box: the cell around it has the color of the button.
+  assert.equal(await color(button.locator("xpath=ancestor::td[1]"), "backgroundColor"), "rgb(150, 55, 66)");
+  assert.equal(await color(button, "color"), "rgb(255, 255, 255)");
   // The other theme shows at once.
   await page.getByRole("checkbox", {name: "Ocean theme", exact: true}).click();
   await page.waitForFunction(() => !document.querySelector('iframe[title="Email preview"]').srcdoc.includes("#963742"), null, {timeout: 15000});
