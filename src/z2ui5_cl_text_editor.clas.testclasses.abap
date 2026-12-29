@@ -23,7 +23,8 @@ ENDCLASS.
 CLASS ltcl_app IMPLEMENTATION.
   METHOD upload_with_bom.
     " EF BB BF in front of two lines with CRLF: a text file as Notepad saves it as UTF-8
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_upload = `data:text/plain;base64,77u/IyBPcmRlciAmT1JERVImDQpEZWFyIGN1c3RvbWVyDQo=`.
     app->mv_source = app->uploaded_text( ).
@@ -35,28 +36,43 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD upload_from_windows.
     " An older editor saves in the code page of Windows: no UTF-8 as soon as the text holds an umlaut or a euro sign.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_upload = `data:text/plain;base64,R3L232UgliA1IIANCg==`.
     app->open_text( ).
+    DATA temp1 TYPE xstring.
+    temp1 = `4772C3B6C39F6520E28093203520E282AC0D0A`.
     cl_abap_unit_assert=>assert_equals( act = app->mv_source
                                         exp = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring(
-                                            CONV #( `4772C3B6C39F6520E28093203520E282AC0D0A` ) ) ).
+                                            temp1 ) ).
   ENDMETHOD.
 
   METHOD upload_refused.
     " UTF-16, an empty file and a text that is too long: the current text stays, the message says what to do.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
-    DATA(before) = app->mv_source.
-    DATA(long) = z2ui5_cl_utk_util_context=>conv_encode_x_base64(
+    DATA before LIKE app->mv_source.
+    before = app->mv_source.
+    DATA long TYPE string.
+    long = z2ui5_cl_utk_util_context=>conv_encode_x_base64(
         z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( repeat( val = `x` occ = 50001 ) ) ).
-    LOOP AT VALUE string_table( ( `//5IAGUAbABsAG8A` ) ( `77u/` ) ( long ) ) INTO DATA(file).
+    DATA temp1 TYPE string_table.
+    CLEAR temp1.
+    INSERT `//5IAGUAbABsAG8A` INTO TABLE temp1.
+    INSERT `77u/` INTO TABLE temp1.
+    INSERT long INTO TABLE temp1.
+    DATA temp2 LIKE temp1.
+    temp2 = temp1.
+    DATA file LIKE LINE OF temp2.
+    LOOP AT temp2 INTO file.
       app->mv_upload = |data:text/plain;base64,{ file }|.
       TRY.
           app->open_text( ).
           cl_abap_unit_assert=>fail( file ).
-        CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+          DATA error TYPE REF TO z2ui5_cx_utk_util_error.
+        CATCH z2ui5_cx_utk_util_error INTO error.
           cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*open*` ).
       ENDTRY.
       cl_abap_unit_assert=>assert_equals( act = app->mv_source exp = before ).
@@ -64,7 +80,8 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD example.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_type = `Success`.
     app->refresh( ).
@@ -81,7 +98,8 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD outputs.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_values = |ORDER=1\nCUSTOMER=A & B\nLOCATION=Here|.
     app->refresh( ).
@@ -92,7 +110,8 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD values_with_crlf.
     " Lines pasted or handed over with CRLF, an empty and a blank line between them
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_source = `&A&-&B&`.
     app->mv_values = |A=1\r\n\r\n  \r\nB=2\r\n|.
@@ -102,13 +121,15 @@ CLASS ltcl_app IMPLEMENTATION.
     TRY.
         app->refresh( ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+        DATA error TYPE REF TO z2ui5_cx_utk_util_error.
+      CATCH z2ui5_cx_utk_util_error INTO error.
         cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*NAME=value*` ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD status_without_fields.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_source = `Hello`.
     app->refresh( ).
@@ -116,7 +137,8 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD append_version.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_source = `Hello`.
     app->save( ).
@@ -130,19 +152,22 @@ CLASS ltcl_app IMPLEMENTATION.
     TRY.
         app->restore( ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(error).
+        DATA error TYPE REF TO z2ui5_cx_utk_util_error.
+      CATCH z2ui5_cx_utk_util_error INTO error.
         cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*existing version*` ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD version_limit.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->mv_source = repeat( val = `x` occ = 50001 ).
     TRY.
         app->save( ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(too_long).
+        DATA too_long TYPE REF TO z2ui5_cx_utk_util_error.
+      CATCH z2ui5_cx_utk_util_error INTO too_long.
         " the reason is the length, not the number of versions
         cl_abap_unit_assert=>assert_char_cp( act = too_long->get_text( ) exp = `*50000 characters*` ).
     ENDTRY.
@@ -153,7 +178,8 @@ CLASS ltcl_app IMPLEMENTATION.
     TRY.
         app->save( ).
         cl_abap_unit_assert=>fail( ).
-      CATCH z2ui5_cx_utk_util_error INTO DATA(too_many).
+        DATA too_many TYPE REF TO z2ui5_cx_utk_util_error.
+      CATCH z2ui5_cx_utk_util_error INTO too_many.
         cl_abap_unit_assert=>assert_char_cp( act = too_many->get_text( ) exp = `*50 versions*` ).
     ENDTRY.
     cl_abap_unit_assert=>assert_equals( act = lines( app->history ) exp = 50 ).
@@ -166,7 +192,8 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD text_block_as_before.
     " What z2ui5_cl_text_editor 0.5.0 produced for these inputs, recorded from that class.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->refresh( ).
     cl_abap_unit_assert=>assert_equals( act = app->mv_name exp = `ORDER_CONFIRMATION` ).
@@ -186,7 +213,8 @@ CLASS ltcl_app IMPLEMENTATION.
   METHOD email_frame_as_html_editor.
     " What z2ui5_cl_html_editor 0.5.0 of app-html-editor produced for these inputs,
     " recorded from that class; the button is that of abap-html 0.3.1.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->mv_frame = abap_true.
     app->example( ).
     app->refresh( ).
@@ -217,7 +245,8 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD frame_link_refused.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->mv_frame = abap_true.
     app->example( ).
     app->mv_link = `http://example.org/orders/4711`.
@@ -233,7 +262,8 @@ CLASS ltcl_app IMPLEMENTATION.
 
   METHOD frame_preview.
     " the message is the document of an isolated frame, so its markup is escaped in the attribute
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->mv_frame = abap_true.
     app->example( ).
     app->mv_link = `https://example.org/?a=1&b="2"`.
@@ -243,11 +273,14 @@ CLASS ltcl_app IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD frame_keeps_text_and_files.
-    DATA(app) = NEW z2ui5_cl_text_editor( ).
+    DATA app TYPE REF TO z2ui5_cl_text_editor.
+    CREATE OBJECT app TYPE z2ui5_cl_text_editor.
     app->example( ).
     app->refresh( ).
-    DATA(block) = app->mv_html.
-    DATA(plain) = app->mv_plain.
+    DATA block LIKE app->mv_html.
+    block = app->mv_html.
+    DATA plain LIKE app->mv_plain.
+    plain = app->mv_plain.
     app->mv_frame = abap_true.
     app->refresh( ).
     " the frame goes around the block; the plain text and the files do not have it
